@@ -25,19 +25,12 @@ public final class StagePanel extends JPanel {
     private double layoutRotation;
     private AnimStyle animStyle = AnimStyle.CLOCKWISE;
     private long animStartNanos = System.nanoTime();
-    private String bannerText;
-    private float bannerAlpha;
 
     public StagePanel() {
         setOpaque(true);
         setBackground(new Color(0x0f, 0x0c, 0x1a));
         setPreferredSize(new Dimension(1100, 800));
-        Timer timer = new Timer(16, (ActionEvent e) -> {
-            if (bannerAlpha > 0f) {
-                bannerAlpha = Math.max(0f, bannerAlpha - 0.0035f);
-            }
-            repaint();
-        });
+        Timer timer = new Timer(16, (ActionEvent e) -> repaint());
         timer.start();
         addComponentListener(new ComponentAdapter() {
             @Override
@@ -58,18 +51,6 @@ public final class StagePanel extends JPanel {
         this.layoutRotation = layoutRotation;
         this.animStyle = animStyle == null ? AnimStyle.CLOCKWISE : animStyle;
         this.animStartNanos = System.nanoTime();
-
-        bannerText = switch (this.animStyle) {
-            case GAMING -> "ゲーミングうんち降臨";
-            case EZ_DO_DANCE -> "EZ DO DANCE";
-            case LUXURY -> "LUXURY UNCHI";
-            case UNCHI_RYUSEIGUN -> "うんちりゅうせいぐん！";
-            case HYPER_UNCHI_BEAM -> "ハイパーうんちビーム！";
-            case DAI_BAKUHATSU -> "だいばくはつ！！";
-            case MEGA_FLASH -> "メガシンカ…？";
-            default -> null;
-        };
-        bannerAlpha = bannerText != null ? 1f : 0f;
 
         int n = visualTemplate.size();
         List<Glyph> next = new ArrayList<>(n);
@@ -121,90 +102,14 @@ public final class StagePanel extends JPanel {
             for (Glyph glyph : glyphs) {
                 paintGlyph(g, glyph, tSec);
             }
-            if (bannerText != null && bannerAlpha > 0.02f) {
-                paintBanner(g, tSec);
-            }
         } finally {
             g.dispose();
         }
     }
 
     private void paintBackground(Graphics2D g) {
-        int w = getWidth();
-        int h = getHeight();
         g.setColor(new Color(0x0f, 0x0c, 0x1a));
-        g.fillRect(0, 0, w, h);
-        double t = System.nanoTime() / 1_000_000_000.0;
-        switch (animStyle) {
-            case GAMING -> {
-                float hue = (float) ((t * 0.08) % 1.0);
-                Color c = Color.getHSBColor(hue, 0.55f, 0.22f);
-                g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 110));
-                g.fillRect(0, 0, w, h);
-            }
-            case EZ_DO_DANCE -> {
-                double beat = t * 2.1667;
-                float pulse = (float) (0.5 + 0.5 * Math.sin(beat * Math.PI * 2));
-                g.setColor(new Color(50, (int) (8 + 28 * pulse), (int) (70 + 50 * pulse), 70));
-                g.fillRect(0, 0, w, h);
-            }
-            case LUXURY -> {
-                g.setColor(new Color(40, 28, 8, 80));
-                g.fillRect(0, 0, w, h);
-            }
-            case AURORA -> {
-                float hue = (float) ((t * 0.04 + 0.45) % 1.0);
-                Color c = Color.getHSBColor(hue, 0.45f, 0.18f);
-                g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 70));
-                g.fillRect(0, 0, w, h);
-            }
-            case DISCO, STROBE, MEGA_FLASH -> {
-                float flash = (float) (0.5 + 0.5 * Math.sin(t * 12));
-                if (flash > 0.85f) {
-                    g.setColor(new Color(255, 255, 255, 22));
-                    g.fillRect(0, 0, w, h);
-                }
-            }
-            case FIRE, DAI_BAKUHATSU -> {
-                g.setColor(new Color(50, 12, 4, 55));
-                g.fillRect(0, 0, w, h);
-            }
-            case NEON, DENJIHA -> {
-                g.setColor(new Color(8, 4, 28, 60));
-                g.fillRect(0, 0, w, h);
-            }
-            case PRISM, RAINBOW_CHASE, HYPER_UNCHI_BEAM -> {
-                float hue = (float) ((t * 0.06) % 1.0);
-                Color c = Color.getHSBColor(hue, 0.35f, 0.14f);
-                g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 50));
-                g.fillRect(0, 0, w, h);
-            }
-            case UNCHI_RYUSEIGUN -> {
-                g.setColor(new Color(12, 8, 28, 90));
-                g.fillRect(0, 0, w, h);
-                float streak = (float) (0.5 + 0.5 * Math.sin(t * 3.5));
-                if (streak > 0.92f) {
-                    g.setColor(new Color(255, 240, 200, 16));
-                    g.fillRect(0, 0, w, h);
-                }
-            }
-            case HAKAI_KOUSEN -> {
-                g.setColor(new Color(28, 4, 40, 70));
-                g.fillRect(0, 0, w, h);
-            }
-            case AMAGOI -> {
-                g.setColor(new Color(8, 16, 36, 70));
-                g.fillRect(0, 0, w, h);
-            }
-            case MONSTER_BALL -> {
-                g.setColor(new Color(40, 8, 8, 50));
-                g.fillRect(0, 0, w / 2, h);
-                g.setColor(new Color(40, 40, 40, 40));
-                g.fillRect(w / 2, 0, w - w / 2, h);
-            }
-            default -> {
-            }
-        }
+        g.fillRect(0, 0, getWidth(), getHeight());
     }
 
     private void paintGlyph(Graphics2D g, Glyph glyph, double tSec) {
@@ -616,30 +521,6 @@ public final class StagePanel extends JPanel {
         double dist = Math.min(phase, 1.0 - phase) * 2.0;
         double v = 1.0 - Math.min(1.0, dist / Math.max(1e-6, width));
         return v * v;
-    }
-
-    private void paintBanner(Graphics2D g, double tSec) {
-        Font font = getFont().deriveFont(Font.BOLD, 28f);
-        g.setFont(font);
-        var fm = g.getFontMetrics();
-        int tw = fm.stringWidth(bannerText);
-        int x = (getWidth() - tw) / 2;
-        int y = 64;
-        float pulse = (float) (0.85 + 0.15 * Math.sin(tSec * 7));
-        int alpha = Math.min(255, Math.round(255 * bannerAlpha * pulse));
-        Color c;
-        if (animStyle == AnimStyle.EZ_DO_DANCE) {
-            float hue = (float) ((tSec * 0.5) % 1.0);
-            c = Color.getHSBColor(hue, 0.9f, 1f);
-        } else if (animStyle == AnimStyle.LUXURY || animStyle == AnimStyle.UNCHI_RYUSEIGUN) {
-            c = Color.getHSBColor(0.12f, 0.7f, 1f);
-        } else if (animStyle == AnimStyle.DAI_BAKUHATSU) {
-            c = Color.getHSBColor(0.05f, 0.9f, 1f);
-        } else {
-            c = new Color(255, 90, 200);
-        }
-        g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), alpha));
-        g.drawString(bannerText, x, y);
     }
 
     private static Color brighten(Color color, double amount) {

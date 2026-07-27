@@ -25,7 +25,6 @@ public final class UntiFrame extends JFrame {
     private static final double RARE_PROBABILITY = 1.0 / AnimStyle.RARE_SPACE;
 
     private final StagePanel stage = new StagePanel();
-    private final JLabel status = new JLabel(" ");
 
     public UntiFrame() {
         super("うんちジェネレーター");
@@ -39,11 +38,6 @@ public final class UntiFrame extends JFrame {
         root.setBackground(new Color(0x0f, 0x0c, 0x1a));
         root.add(buildControls(), BorderLayout.NORTH);
         root.add(stage, BorderLayout.CENTER);
-
-        status.setForeground(new Color(0xa8, 0x9b, 0xb8));
-        status.setBorder(BorderFactory.createEmptyBorder(4, 12, 8, 12));
-        status.setFont(status.getFont().deriveFont(12f));
-        root.add(status, BorderLayout.SOUTH);
 
         setContentPane(root);
         installKeyBindings();
@@ -109,10 +103,6 @@ public final class UntiFrame extends JFrame {
 
         List<Glyph> visuals = rollVisuals(count, rand);
         stage.setScene(basePoints, fontSize, layoutRotation, visuals, style);
-
-        PatternDims dims = PatternEngine.decode(patternId);
-        String name = PatternEngine.synthesizeName(dims);
-        status.setText(count + " 文字 · " + style.labelJa() + " · " + name);
     }
 
     private static AnimStyle rollRare() {
