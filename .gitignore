@@ -4,6 +4,8 @@ out/
 *.jar
 dist/
 release-assets/
+launcher/bin/
+launcher/obj/
 .idea/
 *.iml
 .vscode/

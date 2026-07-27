@@ -1,62 +1,22 @@
-# うんちジェネレーター
+# うんちジェネレーター 💩
 
 ```
 人生でいちばんまじめに、いちばんどうでもいいものを作った。
 それがこれ。うんち。
 ```
 
-数字は要らない。ボタンは **ランダム** だけ。  
-押すと「う」「ん」「ち」が幾何っぽい模様に並び、**形はそのまま**でアニメする。
+数字は要らない。**ランダム** を押すだけ。  
+「う」「ん」「ち」が幾何っぽい模様に並び、形はそのままアニメする。
 
-常用アニメ **35種**（右回り・虹チェイス・ネオン・**うんちりゅうせいぐん**・ハイパーうんちビーム・だいばくはつ…）  
-レア演出は固定2種、確率は **1兆分の1**。
+- 常用アニメ 35 種（うんちりゅうせいぐん・ハイパーうんちビーム・だいばくはつ…）
+- レア 2 種（EZ DO DANCE / GAMING）— 各 **1 兆分の1**
 
-## 1兆分の1（レア固定）
+## ダウンロード
 
-生成のたびに独立抽選（各 `1 / 1,000,000,000,000`）:
+[**Releases**](https://github.com/Ruby-jp425/unti/releases/latest) から `Unti-*-windows-x64.exe` を落とす。  
+ダブルクリックで起動。**JDK 不要。**
 
-| 当たり | 中身 |
-|--------|------|
-| **EZ DO DANCE** | `💩` がパターン上で踊る（小室哲哉リスペクト） |
-| **GAMING** | 虹 chase |
-
-当たったら伝説。当たらなくてもうんちりゅうせいぐんは普通に出る。
-
-## 必要環境
-
-- JDK 17+（作者確認: 25）
-- `javac` / `jar` / `java`（`JAVA_HOME` 推奨）
-
-## 起動
-
-```bat
-build.bat
-run.bat
-```
-
-## 利用者向け（exe）
-
-GitHub **Releases** から `Unti-*-windows-x64.zip` を落として展開 → `Unti\Unti.exe`。  
-JDK 不要（ランタイム同梱）。
-
-## 配布イメージ（作者用）
-
-```bat
-package-exe.bat
-```
-
-- `dist\Unti\Unti.exe` … jpackage app-image
-- `release-assets\Unti-1.0.0-windows-x64.zip` … リリース添付用
-
-リモート作成後:
-
-```bat
-prepare-release.bat
-REM リモートを付けてから
-publish-release.bat
-```
-
-`publish-release.bat` は `git push` + `gh release create` までやる。
+Windows 10/11 x64 想定。初回は展開のため少し待つかも。
 
 ## 操作
 
@@ -64,19 +24,20 @@ publish-release.bat
 |------|------|
 | **ランダム** / `R` / `Space` | 次の模様 |
 
-ユーザー入力欄なし。コマンドライン引数も受け付けない（渡したら即終了）。
+## 開発者向け
 
-## 構成
+JDK 17+ がある人向け。
 
+```bat
+build.bat
+run.bat
 ```
-src/com/unti/generator/   Java 本体（Swing・依存ライブラリなし）
-assets/icon.png / .ico    アプリアイコン
-build.bat / run.bat
-package-exe.bat           exe + zip
-prepare-release.bat       タグまで
-publish-release.bat       push + gh release（remote 後）
-RELEASE_NOTES_v1.0.0.md
+
+```bat
+package-exe.bat
 ```
+
+`dist\Unti\` にアプリ一式が出る。
 
 ## ライセンス
 

@@ -2,6 +2,7 @@
 setlocal
 cd /d "%~dp0"
 
+set "VERSION=1.0.0"
 set "JDK_BIN="
 if defined JAVA_HOME if exist "%JAVA_HOME%\bin\jpackage.exe" set "JDK_BIN=%JAVA_HOME%\bin"
 if not defined JDK_BIN if exist "C:\Program Files\Java\jdk-25.0.2\bin\jpackage.exe" set "JDK_BIN=C:\Program Files\Java\jdk-25.0.2\bin"
@@ -29,12 +30,8 @@ if not exist assets mkdir assets
 if errorlevel 1 exit /b 1
 
 if not exist assets\icon.ico (
-  echo icon.ico missing. Generating from icon.png ...
   py -3 scripts\make_ico.py
-  if errorlevel 1 (
-    echo failed to create assets\icon.ico
-    exit /b 1
-  )
+  if errorlevel 1 exit /b 1
 )
 
 if exist dist rmdir /s /q dist
@@ -48,7 +45,7 @@ echo Running jpackage...
   --main-jar unti.jar ^
   --main-class com.unti.generator.Main ^
   --dest dist ^
-  --app-version 1.0.0 ^
+  --app-version %VERSION% ^
   --description "Unchi generator" ^
   --vendor "unti" ^
   --icon assets\icon.ico ^
@@ -60,13 +57,34 @@ if errorlevel 1 (
 )
 
 if not exist release-assets mkdir release-assets
-if exist release-assets\Unti-1.0.0-windows-x64.zip del /f /q release-assets\Unti-1.0.0-windows-x64.zip
-powershell -NoProfile -Command "Compress-Archive -Path 'dist\Unti' -DestinationPath 'release-assets\Unti-1.0.0-windows-x64.zip' -Force"
-if errorlevel 1 (
-  echo zip failed
+if not exist release-assets\_payload mkdir release-assets\_payload
+if exist release-assets\_payload\* del /f /q release-assets\_payload\* >nul 2>&1
+if exist release-assets\payload.zip del /f /q release-assets\payload.zip
+powershell -NoProfile -Command "Compress-Archive -Path 'dist\Unti\*' -DestinationPath 'release-assets\payload.zip' -Force"
+if errorlevel 1 exit /b 1
+
+set "CSC=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+if not exist "%CSC%" (
+  echo csc.exe not found
   exit /b 1
 )
 
+set "OUT_EXE=release-assets\Unti-%VERSION%-windows-x64.exe"
+if exist "%OUT_EXE%" del /f /q "%OUT_EXE%"
+
+echo Building single-file bootstrap exe...
+"%CSC%" /nologo /target:winexe /optimize+ /platform:anycpu ^
+  /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Windows.Forms.dll ^
+  /resource:release-assets\payload.zip,payload.zip ^
+  /out:"%OUT_EXE%" ^
+  launcher\UntiBootstrap.cs
+if errorlevel 1 (
+  echo bootstrap compile failed
+  exit /b 1
+)
+
+del /f /q release-assets\payload.zip >nul 2>&1
+
 echo OK: dist\Unti\Unti.exe
-echo OK: release-assets\Unti-1.0.0-windows-x64.zip
+echo OK: %OUT_EXE%
 exit /b 0
