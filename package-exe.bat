@@ -28,6 +28,15 @@ if not exist assets mkdir assets
 "%JAVA%" -cp unti.jar com.unti.generator.IconExport assets\icon.png
 if errorlevel 1 exit /b 1
 
+if not exist assets\icon.ico (
+  echo icon.ico missing. Generating from icon.png ...
+  py -3 scripts\make_ico.py
+  if errorlevel 1 (
+    echo failed to create assets\icon.ico
+    exit /b 1
+  )
+)
+
 if exist dist rmdir /s /q dist
 mkdir dist\jpackage-input
 copy /Y unti.jar dist\jpackage-input\unti.jar >nul
@@ -42,12 +51,22 @@ echo Running jpackage...
   --app-version 1.0.0 ^
   --description "Unchi generator" ^
   --vendor "unti" ^
-  --icon assets\icon.png ^
+  --icon assets\icon.ico ^
   --java-options "-Dfile.encoding=UTF-8"
 
 if errorlevel 1 (
   echo jpackage failed.
   exit /b 1
 )
-echo OK: dist\Unti\
+
+if not exist release-assets mkdir release-assets
+if exist release-assets\Unti-1.0.0-windows-x64.zip del /f /q release-assets\Unti-1.0.0-windows-x64.zip
+powershell -NoProfile -Command "Compress-Archive -Path 'dist\Unti' -DestinationPath 'release-assets\Unti-1.0.0-windows-x64.zip' -Force"
+if errorlevel 1 (
+  echo zip failed
+  exit /b 1
+)
+
+echo OK: dist\Unti\Unti.exe
+echo OK: release-assets\Unti-1.0.0-windows-x64.zip
 exit /b 0

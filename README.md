@@ -34,13 +34,29 @@ build.bat
 run.bat
 ```
 
-## 配布イメージ
+## 利用者向け（exe）
+
+GitHub **Releases** から `Unti-*-windows-x64.zip` を落として展開 → `Unti\Unti.exe`。  
+JDK 不要（ランタイム同梱）。
+
+## 配布イメージ（作者用）
 
 ```bat
 package-exe.bat
 ```
 
-`jpackage` で `dist\Unti\` に出力。アイコンは `assets\icon.png`（「うんち」三文字）。
+- `dist\Unti\Unti.exe` … jpackage app-image
+- `release-assets\Unti-1.0.0-windows-x64.zip` … リリース添付用
+
+リモート作成後:
+
+```bat
+prepare-release.bat
+REM リモートを付けてから
+publish-release.bat
+```
+
+`publish-release.bat` は `git push` + `gh release create` までやる。
 
 ## 操作
 
@@ -54,9 +70,12 @@ package-exe.bat
 
 ```
 src/com/unti/generator/   Java 本体（Swing・依存ライブラリなし）
-assets/icon.png           アプリアイコン
+assets/icon.png / .ico    アプリアイコン
 build.bat / run.bat
-package-exe.bat
+package-exe.bat           exe + zip
+prepare-release.bat       タグまで
+publish-release.bat       push + gh release（remote 後）
+RELEASE_NOTES_v1.0.0.md
 ```
 
 ## ライセンス

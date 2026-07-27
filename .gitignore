@@ -3,6 +3,7 @@ out/
 *.class
 *.jar
 dist/
+release-assets/
 .idea/
 *.iml
 .vscode/
